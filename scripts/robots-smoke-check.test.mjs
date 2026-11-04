@@ -37,3 +37,27 @@ test('rejects duplicate canonical directives', () => {
     /exactly one Sitemap/,
   );
 });
+
+test('accepts edge policy with Cloudflare managed crawler directives', () => {
+  assert.doesNotThrow(() =>
+    validateRobots(
+      [
+        '# As a condition of accessing this website...',
+        '# BEGIN Cloudflare Managed content',
+        'User-agent: *',
+        'Content-Signal: search=yes,ai-train=no,use=reference',
+        'Allow: /',
+        '',
+        'User-agent: GPTBot',
+        'Disallow: /',
+        '# END Cloudflare Managed Content',
+        '',
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /404',
+        '',
+        'Sitemap: https://psicologanataliaferreira.com/sitemap.xml',
+      ].join('\n'),
+    ),
+  );
+});

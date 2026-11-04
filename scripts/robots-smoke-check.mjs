@@ -2,11 +2,19 @@ import process from 'node:process';
 
 const canonicalSitemap = 'https://psicologanataliaferreira.com/sitemap.xml';
 
+export function stripEdgeManagedContent(body) {
+  return body.replace(
+    /#\s*BEGIN\s+Cloudflare\s+Managed[\s\S]*?#\s*END\s+Cloudflare\s+Managed[^\n]*/gi,
+    '',
+  );
+}
+
 export function validateRobots(body, expectedSitemap = canonicalSitemap) {
-  const userAgentLines = body.match(/^User-agent:\s*\*\s*$/gim) || [];
-  const allowLines = body.match(/^Allow:\s*\/\s*$/gim) || [];
-  const disallowLines = body.match(/^Disallow:\s*\/404\s*$/gim) || [];
-  const sitemapLines = body.match(/^Sitemap:\s*(\S+)\s*$/gim) || [];
+  const sanitizedBody = stripEdgeManagedContent(body);
+  const userAgentLines = sanitizedBody.match(/^User-agent:\s*\*\s*$/gim) || [];
+  const allowLines = sanitizedBody.match(/^Allow:\s*\/\s*$/gim) || [];
+  const disallowLines = sanitizedBody.match(/^Disallow:\s*\/404\s*$/gim) || [];
+  const sitemapLines = sanitizedBody.match(/^Sitemap:\s*(\S+)\s*$/gim) || [];
 
   if (userAgentLines.length !== 1 || allowLines.length !== 1 || disallowLines.length !== 1) {
     throw new Error(
