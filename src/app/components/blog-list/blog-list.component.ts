@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   Input,
+  OnDestroy,
   OnInit,
   PLATFORM_ID,
   afterNextRender,
@@ -26,6 +27,7 @@ import { BLOG_ERROR_MESSAGES, BlogService, BlogServiceError } from '../../servic
 import { BlogPost, blogDateOnly, blogImageUrl, formatBlogDate } from '../../models/blog-post.model';
 import { SeoService } from '../../services/seo.service';
 import { PERSON_NAME, SITE_URL } from '../../config/contact';
+import { SITE_CONFIG } from '../../config/site-config';
 
 export type BlogSortBy = keyof Pick<BlogPost, 'date' | 'title'>;
 export type BlogSortDirection = 'asc' | 'desc';
@@ -79,6 +81,7 @@ interface BlogListViewModel extends BlogContentState, BlogQueryState {
 
 const validSortFields = new Set<BlogSortBy>(['date', 'title']);
 const validSortDirections = new Set<BlogSortDirection>(['asc', 'desc']);
+const BLOG_DESCRIPTION = `Artigos sobre saúde mental, relacionamentos, carreira e desenvolvimento pessoal por ${PERSON_NAME}, Psicóloga Clínica.`;
 const categoryLabelsBySlug: Record<string, string> = {
   carreira: 'Carreira',
   psicologia: 'Psicologia',
@@ -199,7 +202,7 @@ function queryIsCanonical(
   templateUrl: './blog-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BlogListComponent implements OnInit {
+export class BlogListComponent implements OnInit, OnDestroy {
   // Server-rendered controls stay disabled until Angular has attached their
   // handlers. Native article/category links remain usable before hydration.
   protected readonly controlsReady = signal(false);
@@ -414,22 +417,31 @@ export class BlogListComponent implements OnInit {
         const categoryLabel = categorySlug ? categoryLabelsBySlug[categorySlug] : undefined;
         const categoryUrl = categorySlug ? `/blog/category/${categorySlug}` : null;
         if (categorySlug || this.router.url.split(/[?#]/)[0].startsWith('/blog')) {
+          const pageTitle = categoryLabel
+            ? `${categoryLabel} | Blog ${PERSON_NAME}`
+            : requestedPage === 1
+              ? `Blog | Psicóloga ${PERSON_NAME}`
+              : `Blog — Página ${requestedPage} | Psicóloga ${PERSON_NAME}`;
+          const categoryDescription = categoryLabel
+            ? (content.posts
+                .flatMap((entry) => entry.categoryDetails ?? [])
+                .find((detail) => detail.slug === categorySlug)?.description ??
+              `Artigos sobre ${categoryLabel} por ${PERSON_NAME}, Psicóloga Clínica (${SITE_CONFIG.credential}).`)
+            : BLOG_DESCRIPTION;
+          const pageUrl = `${SITE_URL}${categoryUrl ?? (requestedPage > 1 ? `/blog/page/${requestedPage}` : '/blog')}`;
           this.seoService.updateMetaTags({
-            title: categoryLabel
-              ? `${categoryLabel} | Blog ${PERSON_NAME}`
-              : requestedPage === 1
-                ? `Blog | Psicóloga ${PERSON_NAME}`
-                : `Blog — Página ${requestedPage} | Psicóloga ${PERSON_NAME}`,
-            description: `Artigos sobre saúde mental, relacionamentos, carreira e desenvolvimento pessoal por ${PERSON_NAME}, Psicóloga Clínica.`,
+            title: pageTitle,
+            description: categoryDescription,
             keywords:
               'blog psicologia, artigos saúde mental, psicóloga blog, carreira, mulheres negras, bem-estar',
-            url: `${SITE_URL}${categoryUrl ?? (requestedPage > 1 ? `/blog/page/${requestedPage}` : '/blog')}`,
+            url: pageUrl,
             // Category pages stay crawlable but noindex until they contain enough posts.
             robots:
               (isCategoryRoute && content.posts.length < 2) || hasAlternateView
                 ? 'noindex,follow'
                 : undefined,
           });
+          this.updateStructuredData(pageUrl, pageTitle, categoryDescription, categoryLabel);
         }
         const visiblePosts = pageError
           ? []
@@ -503,14 +515,60 @@ export class BlogListComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.router.url.split(/[?#]/)[0] === '/blog') {
+      const pageTitle = `Blog | Psicóloga ${PERSON_NAME}`;
+      const pageUrl = `${SITE_URL}/blog`;
       this.seoService.updateMetaTags({
-        title: `Blog | Psicóloga ${PERSON_NAME}`,
-        description: `Artigos sobre saúde mental, relacionamentos, carreira e desenvolvimento pessoal por ${PERSON_NAME}, Psicóloga Clínica.`,
+        title: pageTitle,
+        description: BLOG_DESCRIPTION,
         keywords:
           'blog psicologia, artigos saúde mental, psicóloga blog, carreira, mulheres negras, bem-estar',
-        url: `${SITE_URL}/blog`,
+        url: pageUrl,
+      });
+      this.updateStructuredData(pageUrl, pageTitle, BLOG_DESCRIPTION);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.seoService.removeStructuredData('blog-list');
+  }
+
+  private updateStructuredData(
+    pageUrl: string,
+    pageTitle: string,
+    description: string,
+    categoryLabel?: string,
+  ): void {
+    const breadcrumbItems = [
+      { '@type': 'ListItem', position: 1, name: 'Início', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
+    ];
+    if (categoryLabel) {
+      breadcrumbItems.push({
+        '@type': 'ListItem',
+        position: 3,
+        name: categoryLabel,
+        item: pageUrl,
       });
     }
+    this.seoService.setStructuredData('blog-list', {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          '@id': `${pageUrl}#webpage`,
+          url: pageUrl,
+          name: pageTitle,
+          description,
+          inLanguage: SITE_CONFIG.locale,
+          isPartOf: { '@id': `${SITE_URL}/#website` },
+          about: { '@id': `${SITE_URL}/#person` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: breadcrumbItems,
+        },
+      ],
+    });
   }
   onPageChange(page: number): void {
     if (page < 1 || (this.totalPages > 0 && page > this.totalPages)) return;
