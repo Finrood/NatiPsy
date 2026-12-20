@@ -107,6 +107,73 @@ describe('BlogListComponent reactive state', () => {
     expect(document.getElementById('json-ld-blog-list')).toBeNull();
   });
 
+  it('emits canonical metadata and two-item BreadcrumbList JSON-LD for /blog/page/2', async () => {
+    const queryParams$ = new ReplaySubject<Params>(1);
+    const routeParams$ = new ReplaySubject<ReturnType<typeof convertToParamMap>>(1);
+    queryParams$.next({});
+    routeParams$.next(convertToParamMap({ page: '2' }));
+    await TestBed.configureTestingModule({
+      imports: [BlogListComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParams: queryParams$.asObservable(),
+            paramMap: routeParams$.asObservable(),
+            snapshot: { paramMap: convertToParamMap({ page: '2' }) },
+          },
+        },
+        {
+          provide: BlogService,
+          useValue: {
+            getPostsList: () => of(Array.from({ length: 7 }, (_, index) => post(`post-${index}`))),
+            getAllCategories: () => of(['Carreira']),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    Object.defineProperty(TestBed.inject(Router), 'url', {
+      value: '/blog/page/2',
+      configurable: true,
+    });
+    const fixture = TestBed.createComponent(BlogListComponent);
+    fixture.detectChanges();
+
+    expect(TestBed.inject(Title).getTitle()).toContain('Blog — Página 2');
+    expect(TestBed.inject(Meta).getTag('name="robots"')).toBeNull();
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://psicologanataliaferreira.com/blog/page/2',
+    );
+    const script = document.getElementById('json-ld-blog-list') as HTMLScriptElement | null;
+    expect(script).not.toBeNull();
+    const graph = JSON.parse(script!.text)['@graph'] as Record<string, unknown>[];
+    expect(graph.map((node) => node['@type'])).toEqual(['CollectionPage', 'BreadcrumbList']);
+    expect(graph[0]).toMatchObject({
+      '@id': 'https://psicologanataliaferreira.com/blog/page/2#webpage',
+      url: 'https://psicologanataliaferreira.com/blog/page/2',
+      isPartOf: { '@id': 'https://psicologanataliaferreira.com/#website' },
+      about: { '@id': 'https://psicologanataliaferreira.com/#person' },
+    });
+    expect(graph[1]['itemListElement']).toEqual([
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Início',
+        item: 'https://psicologanataliaferreira.com/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Blog',
+        item: 'https://psicologanataliaferreira.com/blog',
+      },
+    ]);
+    fixture.destroy();
+    expect(document.getElementById('json-ld-blog-list')).toBeNull();
+  });
+
   it('cancels stale filter work when a newer selection arrives', async () => {
     vi.useFakeTimers();
     try {
