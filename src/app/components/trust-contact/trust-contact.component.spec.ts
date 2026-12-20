@@ -23,6 +23,15 @@ describe('TrustContactComponent', () => {
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@id': `${SITE_URL}/#person` },
     });
+    expect(graph[1]['itemListElement']).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'Início', item: `${SITE_URL}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Contato, privacidade e conteúdo',
+        item: `${SITE_URL}/contato-e-privacidade`,
+      },
+    ]);
 
     fixture.destroy();
     expect(document.getElementById('json-ld-trust-contact')).toBeNull();
