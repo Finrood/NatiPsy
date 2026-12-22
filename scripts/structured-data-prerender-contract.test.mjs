@@ -20,6 +20,9 @@ assert.equal(byType.WebSite['@id'], 'https://psicologanataliaferreira.com/#websi
 assert.equal(byType.WebPage.mainEntity['@id'], 'https://psicologanataliaferreira.com/#person');
 assert.equal(byType.WebPage.about['@id'], 'https://psicologanataliaferreira.com/#service');
 assert.equal(byType.Service.provider['@id'], 'https://psicologanataliaferreira.com/#person');
+assert.equal(byType.Person.alternateName, 'Natalia Ferreira dos Santos');
+assert.match(byType.Person.description, /CRP 12\/19892/);
+assert.deepEqual(byType.Person.sameAs, ['https://www.instagram.com/curacriativa/']);
 assert.ok(!('serviceUrl' in byType.Service), 'Service must not own serviceUrl');
 
 for (const entity of Object.values(byType)) {

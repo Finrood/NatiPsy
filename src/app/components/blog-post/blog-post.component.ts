@@ -312,12 +312,14 @@ export class BlogPostComponent implements OnInit, OnDestroy {
           datePublished: post.date.toISOString(),
           author: {
             '@type': 'Person',
+            '@id': `${SITE_URL}/#person`,
             name: post.author?.name || PERSON_NAME,
-            url: SITE_URL,
+            url: `${SITE_URL}/`,
           },
           publisher: {
-            '@type': 'Person',
+            '@type': 'Organization',
             name: PROFESSIONAL_NAME,
+            url: `${SITE_URL}/`,
             logo: {
               '@type': 'ImageObject',
               url: `${SITE_URL}/assets/logo.png`,
