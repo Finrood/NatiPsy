@@ -117,6 +117,23 @@ describe('BlogPostComponent', () => {
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${SITE_URL}/blog/article`,
     );
+
+    const script = document.getElementById('json-ld-blog-post') as HTMLScriptElement;
+    const graph = JSON.parse(script.text)['@graph'] as Record<string, unknown>[];
+    const posting = graph.find((node) => node['@type'] === 'BlogPosting')!;
+    expect(posting['author']).toMatchObject({
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#person`,
+      url: `${SITE_URL}/`,
+    });
+    expect(posting['publisher']).toMatchObject({
+      '@type': 'Organization',
+      url: `${SITE_URL}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/assets/logo.png`,
+      },
+    });
   });
 });
 

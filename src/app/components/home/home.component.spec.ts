@@ -12,6 +12,11 @@ describe('homepage structured data', () => {
       'https://psicologanataliaferreira.com/#person',
       'https://psicologanataliaferreira.com/#service',
     ]);
+    expect(person).toMatchObject({
+      alternateName: 'Natalia Ferreira dos Santos',
+      description: expect.stringContaining('CRP 12/19892'),
+      sameAs: ['https://www.instagram.com/curacriativa/'],
+    });
     expect(service).not.toHaveProperty('address');
     expect(service).not.toHaveProperty('geo');
     expect(person).not.toHaveProperty('hasCredential');
