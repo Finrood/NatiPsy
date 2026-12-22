@@ -6,7 +6,7 @@ import { ApproachComponent } from '../approach/approach.component';
 import { AdvantagesComponent } from '../advantages/advantages.component';
 import { SeoService } from '../../services/seo.service';
 import { BlogPreviewComponent } from '../blog-preview/blog-preview.component';
-import { PERSON_NAME, SITE_URL, WHATSAPP_NUMBER } from '../../config/contact';
+import { INSTAGRAM_LINK, PERSON_NAME, SITE_URL, WHATSAPP_NUMBER } from '../../config/contact';
 import { SITE_CONFIG } from '../../config/site-config';
 
 export function homepageStructuredData() {
@@ -33,10 +33,13 @@ export function homepageStructuredData() {
         '@type': 'Person',
         '@id': `${SITE_URL}/#person`,
         name: PERSON_NAME,
+        alternateName: 'Natalia Ferreira dos Santos',
         jobTitle: 'Psicóloga Clínica',
+        description: `${SITE_CONFIG.specialization} (${SITE_CONFIG.credential}).`,
         url: `${SITE_URL}/`,
         image: `${SITE_URL}/assets/NatiAboutMe.webp`,
         telephone: WHATSAPP_NUMBER,
+        sameAs: [INSTAGRAM_LINK],
       },
       {
         '@type': 'Service',
