@@ -6,7 +6,13 @@ import { ApproachComponent } from '../approach/approach.component';
 import { AdvantagesComponent } from '../advantages/advantages.component';
 import { SeoService } from '../../services/seo.service';
 import { BlogPreviewComponent } from '../blog-preview/blog-preview.component';
-import { INSTAGRAM_LINK, PERSON_NAME, SITE_URL, WHATSAPP_NUMBER } from '../../config/contact';
+import {
+  INSTAGRAM_LINK,
+  PERSON_NAME,
+  PROFESSIONAL_NAME,
+  SITE_URL,
+  WHATSAPP_NUMBER,
+} from '../../config/contact';
 import { SITE_CONFIG } from '../../config/site-config';
 
 export function homepageStructuredData() {
@@ -19,6 +25,7 @@ export function homepageStructuredData() {
         url: `${SITE_URL}/`,
         name: `${PERSON_NAME} | Psicóloga Clínica`,
         inLanguage: SITE_CONFIG.locale,
+        publisher: { '@id': `${SITE_URL}/#organization` },
       },
       {
         '@type': 'WebPage',
@@ -39,6 +46,20 @@ export function homepageStructuredData() {
         url: `${SITE_URL}/`,
         image: `${SITE_URL}/assets/NatiAboutMe.webp`,
         telephone: WHATSAPP_NUMBER,
+        sameAs: [INSTAGRAM_LINK],
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
+        name: PROFESSIONAL_NAME,
+        url: `${SITE_URL}/`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${SITE_URL}/assets/logo.png`,
+        },
+        description: `${SITE_CONFIG.specialization} (${SITE_CONFIG.credential}).`,
+        telephone: WHATSAPP_NUMBER,
+        founder: { '@id': `${SITE_URL}/#person` },
         sameAs: [INSTAGRAM_LINK],
       },
       {
