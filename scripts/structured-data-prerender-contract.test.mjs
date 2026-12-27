@@ -12,17 +12,23 @@ assert.equal(graph['@context'], 'https://schema.org');
 assert.ok(Array.isArray(graph['@graph']));
 assert.deepEqual(
   graph['@graph'].map((entity) => entity['@type']),
-  ['WebSite', 'WebPage', 'Person', 'Service'],
+  ['WebSite', 'WebPage', 'Person', 'Organization', 'Service'],
 );
 
 const byType = Object.fromEntries(graph['@graph'].map((entity) => [entity['@type'], entity]));
 assert.equal(byType.WebSite['@id'], 'https://psicologanataliaferreira.com/#website');
+assert.equal(byType.WebSite.publisher['@id'], 'https://psicologanataliaferreira.com/#organization');
 assert.equal(byType.WebPage.mainEntity['@id'], 'https://psicologanataliaferreira.com/#person');
 assert.equal(byType.WebPage.about['@id'], 'https://psicologanataliaferreira.com/#service');
 assert.equal(byType.Service.provider['@id'], 'https://psicologanataliaferreira.com/#person');
 assert.equal(byType.Person.alternateName, 'Natalia Ferreira dos Santos');
 assert.match(byType.Person.description, /CRP 12\/19892/);
 assert.deepEqual(byType.Person.sameAs, ['https://www.instagram.com/curacriativa/']);
+assert.equal(byType.Organization['@id'], 'https://psicologanataliaferreira.com/#organization');
+assert.equal(byType.Organization.founder['@id'], 'https://psicologanataliaferreira.com/#person');
+assert.match(byType.Organization.description, /CRP 12\/19892/);
+assert.deepEqual(byType.Organization.sameAs, ['https://www.instagram.com/curacriativa/']);
+assert.equal(byType.Organization.logo.url, 'https://psicologanataliaferreira.com/assets/logo.png');
 assert.ok(!('serviceUrl' in byType.Service), 'Service must not own serviceUrl');
 
 for (const entity of Object.values(byType)) {

@@ -128,6 +128,7 @@ describe('BlogPostComponent', () => {
     });
     expect(posting['publisher']).toMatchObject({
       '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
       url: `${SITE_URL}/`,
       logo: {
         '@type': 'ImageObject',

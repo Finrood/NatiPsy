@@ -318,6 +318,7 @@ export class BlogPostComponent implements OnInit, OnDestroy {
           },
           publisher: {
             '@type': 'Organization',
+            '@id': `${SITE_URL}/#organization`,
             name: PROFESSIONAL_NAME,
             url: `${SITE_URL}/`,
             logo: {
